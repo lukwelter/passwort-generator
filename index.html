@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+  <meta
+    name="description"
+    content="Ein sicherer, lokaler Passwortgenerator."
+  >
+
+  <title>Sicherer Passwortgenerator</title>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family:
+        Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at top, #28406e, #111827 60%);
+    }
+
+    .card {
+      width: min(100%, 520px);
+      padding: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      background: rgba(17, 24, 39, 0.94);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      color: #f9fafb;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: clamp(1.7rem, 5vw, 2.3rem);
+    }
+
+    .intro {
+      margin-top: 0;
+      margin-bottom: 28px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .password-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    #password {
+      width: 100%;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .control {
+      margin-bottom: 20px;
+    }
+
+    .length-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    fieldset {
+      padding: 0;
+      margin: 0 0 24px;
+      border: 0;
+    }
+
+    legend {
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .generate-button {
+      width: 100%;
+      padding: 15px;
+      font-size: 1rem;
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: #bfdbfe;
+      text-align: center;
+    }
+
+    .security-note {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 22px;
+      }
+
+      .password-row {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Passwortgenerator</h1>
+
+    <p class="intro">
+      Erzeugt ein zufälliges Passwort direkt auf deinem Gerät.
+      Das Passwort wird nicht übertragen oder gespeichert.
+    </p>
+
+    <div class="password-row">
+      <input
+        id="password"
+        type="text"
+        readonly
+        spellcheck="false"
+        autocomplete="off"
+        aria-label="Generiertes Passwort"
+      >
+
+      <button id="copyButton" type="button">
+        Kopieren
+      </button>
+    </div>
+
+    <div class="control">
+      <div class="length-header">
+        <label for="length">Länge</label>
+        <strong><span id="lengthValue">20</span> Zeichen</strong>
+      </div>
+
+      <input
+        id="length"
+        type="range"
+        min="15"
+        max="64"
+        value="20"
+      >
+    </div>
+
+    <fieldset>
+      <legend>Verwendete Zeichen</legend>
+
+      <div class="options">
+        <label>
+          <input id="lowercase" type="checkbox" checked>
+          Kleinbuchstaben
+        </label>
+
+        <label>
+          <input id="uppercase" type="checkbox" checked>
+          Großbuchstaben
+        </label>
+
+        <label>
+          <input id="numbers" type="checkbox" checked>
+          Zahlen
+        </label>
+
+        <label>
+          <input id="symbols" type="checkbox" checked>
+          Sonderzeichen
+        </label>
+
+        <label>
+          <input id="excludeAmbiguous" type="checkbox">
+          Ähnliche Zeichen vermeiden
+        </label>
+      </div>
+    </fieldset>
+
+    <button
+      id="generateButton"
+      class="generate-button"
+      type="button"
+    >
+      Neues Passwort erzeugen
+    </button>
+
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <p class="security-note">
+      Verwendet die kryptografische Zufallsquelle der Web Crypto API.
+      Für jeden Account sollte ein eigenes Passwort genutzt werden.
+    </p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const characterGroups = {
+      lowercase: "abcdefghijklmnopqrstuvwxyz",
+      uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      numbers: "0123456789",
+      symbols: "!#$%&()*+,-./:;<=>?@[]^_{|}~"
+    };
+
+    const ambiguousCharacters = new Set([
+      "0", "O", "o",
+      "1", "I", "l",
+      "5", "S",
+      "2", "Z"
+    ]);
+
+    const elements = {
+      password: document.querySelector("#password"),
+      copyButton: document.querySelector("#copyButton"),
+      generateButton: document.querySelector("#generateButton"),
+      length: document.querySelector("#length"),
+      lengthValue: document.querySelector("#lengthValue"),
+      lowercase: document.querySelector("#lowercase"),
+      uppercase: document.querySelector("#uppercase"),
+      numbers: document.querySelector("#numbers"),
+      symbols: document.querySelector("#symbols"),
+      excludeAmbiguous: document.querySelector("#excludeAmbiguous"),
+      status: document.querySelector("#status")
+    };
+
+    /**
+     * Liefert eine gleichmäßig verteilte Zufallszahl.
+     *
+     * Rejection Sampling verhindert den sogenannten Modulo-Bias,
+     * wenn die Zeichensatzlänge kein Teiler von 256 ist.
+     */
+    function secureRandomIndex(maximum) {
+      if (!Number.isInteger(maximum) || maximum <= 0) {
+        throw new RangeError("Maximum muss eine positive Ganzzahl sein.");
+      }
+
+      const limit = Math.floor(256 / maximum) * maximum;
+      const randomByte = new Uint8Array(1);
+
+      do {
+        crypto.getRandomValues(randomByte);
+      } while (randomByte[0] >= limit);
+
+      return randomByte[0] % maximum;
+    }
+
+    function randomCharacter(characters) {
+      return characters[secureRandomIndex(characters.length)];
+    }
+
+    function filterCharacters(characters) {
+      if (!elements.excludeAmbiguous.checked) {
+        return characters;
+      }
+
+      return [...characters]
+        .filter(character => !ambiguousCharacters.has(character))
+        .join("");
+    }
+
+    function getSelectedGroups() {
+      const selectedGroups = [];
+
+      for (const groupName of [
+        "lowercase",
+        "uppercase",
+        "numbers",
+        "symbols"
+      ]) {
+        if (elements[groupName].checked) {
+          const group = filterCharacters(characterGroups[groupName]);
+
+          if (group.length > 0) {
+            selectedGroups.push(group);
+          }
+        }
+      }
+
+      return selectedGroups;
+    }
+
+    function secureShuffle(values) {
+      const shuffled = [...values];
+
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const randomIndex = secureRandomIndex(index + 1);
+
+        [shuffled[index], shuffled[randomIndex]] =
+          [shuffled[randomIndex], shuffled[index]];
+      }
+
+      return shuffled;
+    }
+
+    function generatePassword() {
+      const length = Number.parseInt(elements.length.value, 10);
+      const selectedGroups = getSelectedGroups();
+
+      elements.status.textContent = "";
+
+      if (selectedGroups.length === 0) {
+        elements.password.value = "";
+        elements.status.textContent =
+          "Bitte wähle mindestens eine Zeichengruppe aus.";
+        return;
+      }
+
+      if (length < selectedGroups.length) {
+        elements.password.value = "";
+        elements.status.textContent =
+          "Die Länge ist für die gewählten Zeichengruppen zu klein.";
+        return;
+      }
+
+      const allCharacters = selectedGroups.join("");
+      const passwordCharacters = [];
+
+      // Mindestens ein Zeichen aus jeder ausgewählten Gruppe.
+      for (const group of selectedGroups) {
+        passwordCharacters.push(randomCharacter(group));
+      }
+
+      // Restliche Positionen aus dem gesamten Zeichensatz.
+      while (passwordCharacters.length < length) {
+        passwordCharacters.push(randomCharacter(allCharacters));
+      }
+
+      elements.password.value =
+        secureShuffle(passwordCharacters).join("");
+    }
+
+    async function copyPassword() {
+      const password = elements.password.value;
+
+      if (!password) {
+        elements.status.textContent =
+          "Erzeuge zuerst ein Passwort.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(password);
+        elements.status.textContent =
+          "Passwort wurde in die Zwischenablage kopiert.";
+      } catch {
+        elements.password.select();
+        document.execCommand("copy");
+
+        elements.status.textContent =
+          "Passwort wurde kopiert.";
+      }
+    }
+
+    elements.length.addEventListener("input", () => {
+      elements.lengthValue.textContent = elements.length.value;
+      generatePassword();
+    });
+
+    for (const checkbox of document.querySelectorAll(
+      'input[type="checkbox"]'
+    )) {
+      checkbox.addEventListener("change", generatePassword);
+    }
+
+    elements.generateButton.addEventListener(
+      "click",
+      generatePassword
+    );
+
+    elements.copyButton.addEventListener(
+      "click",
+      copyPassword
+    );
+
+    generatePassword();
+  </script>
+</body>
+</html>
